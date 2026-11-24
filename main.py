@@ -203,6 +203,10 @@ while True:
                 sg.popup("File saved successfully to " + folder_select)
             else:
                 sg.popup("File already exists, delete file or try a different name.")
+                try:
+                    os.remove("distorted.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -247,6 +251,10 @@ while True:
                 sg.popup("File saved successfully to " + folder_select)
             else:
                 sg.popup("File already exists, delete file or try a different name.")
+                try:
+                    os.remove("resonated.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -291,6 +299,10 @@ while True:
                 sg.popup("File successfully saved to " + folder_select)
             else:
                 sg.popup("File already exists, delete file or try a different name.")
+                try:
+                    os.remove("vocoded.mp3")
+                except:
+                    pass
             os.remove("temp.wav")
         except:
             sg.popup("Error saving file.")
@@ -331,6 +343,10 @@ while True:
                 sg.popup("File saved successfully to " + folder_select)
             else:
                 sg.popup("File already exists, delete file or try a different name.")
+                try:
+                    os.remove("phased.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -369,6 +385,10 @@ while True:
                 sg.popup("File saved successfully to " + folder_select)
             else:
                 sg.popup("File already exists, delete file or try a different name.")
+                try:
+                    os.remove("flanged.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -406,10 +426,13 @@ while True:
             if os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
                 sf.write("chorused.mp3", chorused, sr)
                 shutil.move("chorused.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfully to " + folder_select
-                         )
+                sg.popup("File saved successfully to " + folder_select)
             else:
                 sg.popup("File already exists, delete file or try a different name.")
+                try:
+                    os.remove("chorused.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -448,6 +471,10 @@ while True:
                 sg.popup("File successfully saved to " + folder_select)
             else:
                 sg.popup("File already exists, delete file or try a different name.")
+                try:
+                    os.remove("digital_delay.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -487,9 +514,16 @@ while True:
             drive = values["-DELAY_DRIVE-"]
             mix = values["-DELAY_MIX_ANALOG-"]
             delayed = delay(audio, sr, delay_time=delay_time, feedback=feedback, mix=mix, mode=mode, lp_cutoff=lp_cutoff, flutter_depth=flutter_depth, pitch_drift_depth=pitch_drift_depth)
-            sf.write("delayed.mp3", delayed, sr)
-            shutil.move("delayed.mp3", folder_select + "/" + filename + ".mp3")
-            sg.popup("File successfully saved to " + folder_select)
+            if os.path.isfile(folder_select + "/" + filename + ".mp3"):
+                sf.write("delayed.mp3", delayed, sr)
+                shutil.move("delayed.mp3", folder_select + "/" + filename + ".mp3")
+                sg.popup("File successfully saved to " + folder_select)
+            else:
+                sg.popup("File already exists, delete file or try a different name.")
+                try:
+                    os.remove("delayed.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -520,9 +554,16 @@ while True:
             intensity = values["-GLITCH_INTENSITY-"]
             loop_length = values["-GLITCH_LOOP_LENGTH-"]
             glitched = glitch(audio, sr, n_segments=n_segments, intensity=intensity, loop_length=loop_length)
-            sf.write("glitched.mp3", glitched, sr)
-            shutil.move("glitched.mp3", folder_select + "/" + filename + ".mp3")
-            sg.popup("File successfully saved to " + folder_select)
+            if os.path.isfile(folder_select + "/" + filename + ".mp3"):
+                sf.write("glitched.mp3", glitched, sr)
+                shutil.move("glitched.mp3", folder_select + "/" + filename + ".mp3")
+                sg.popup("File successfully saved to " + folder_select)
+            else:
+                sg.popup("File already exists, delete file or try a different name.")
+                try:
+                    os.remove("glitched.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving sound.")
             try:
