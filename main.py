@@ -28,6 +28,7 @@ layout = [
 ]
 
 window = sg.Window("Audio Augmenter", layout)
+file = None
 
 while True:
     event, values = window.read()
@@ -652,18 +653,22 @@ while True:
             except:
                 pass
         try:
-            if os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+            if filename == "":
+                sg.popup("Must enter filename")
+            elif folder_select == "":
+                sg.popup("Must select folder")
+            elif file == None:
+                sg.popup("Must select file")
+            elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
                 sf.write("saturated.mp3", saturated, sr)
                 shutil.move("saturated.mp3", folder_select + "/" + filename + ".mp3")
                 sg.popup("File saved successfully to " + folder_select)
-            elif os.path.isfile(folder_select + "/" + filename + ".mp3") == True:
+            else:
                 sg.popup("File already exists, delete file or try a different name.")
                 try:
                     os.remove("saturated.mp3")
                 except:
                     pass
-            else:
-                sg.popup("Error saving sound.")
         except:
             sg.popup("Error saving sound.")
             try:
