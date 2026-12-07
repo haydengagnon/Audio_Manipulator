@@ -28,6 +28,7 @@ layout = [
 ]
 
 window = sg.Window("Audio Augmenter", layout)
+file = None
 
 while True:
     event, values = window.read()
@@ -190,19 +191,36 @@ while True:
             gain = values["-GAIN_DISTORTION-"]
             mix = values["-MIX_DISTORTION-"]
             if distortion_type == "Fuzz":
-                distorted_audio = fuzz_distortion(audio, gain=gain, threshold=0.2, mix=mix)
+                distorted = fuzz_distortion(audio, gain=gain, threshold=0.2, mix=mix)
             elif distortion_type == "Wavefold":
-                distorted_audio = wavefold_distortion(audio, gain=gain, mix=mix)
+                distorted = wavefold_distortion(audio, gain=gain, mix=mix)
             elif distortion_type == "Bitcrush":
-                distorted_audio = bitcrush_distortion(audio, bits=6, mix=mix)
+                distorted = bitcrush_distortion(audio, bits=6, mix=mix)
             elif distortion_type == "Chebyshev":
-                distorted_audio = chebyshev_fold_distortion(audio, gain=gain, n=3, mix=mix)
-            if os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
-                sf.write("distorted.mp3", distorted_audio, sr)
-                shutil.move("distorted.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfully to " + folder_select)
-            else:
-                sg.popup("File already exists, delete file or try a different name.")
+                distorted = chebyshev_fold_distortion(audio, gain=gain, n=3, mix=mix)
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == "":
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("distorted.mp3", distorted, sr)
+                    shutil.move("distorted.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("distorted.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving file.")
+                try:
+                    os.remove("distorted.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -238,15 +256,32 @@ while True:
             resonance = values["-RESONANCE-"]
             qfactor = values["-QFACTOR_RESONANCE-"]
             if filter_type == "Lowpass":
-                resonated_audio = filter(audio, sr, cutoff=cutoff_frequency, resonance=resonance, q=qfactor, filter_type="lowpass")
+                resonated = filter(audio, sr, cutoff=cutoff_frequency, resonance=resonance, q=qfactor, filter_type="lowpass")
             elif filter_type == "Bandpass":
-                resonated_audio = filter(audio, sample_rate=sr, cutoff=cutoff_frequency, resonance=resonance, q=qfactor, filter_type="bandpass")
-            if os.path.file(folder_select + "/" + filename + ".mp3") == False:
-                sf.write("resonated.mp3", resonated_audio, sr)
-                shutil.move("resonated.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfully to " + folder_select)
-            else:
-                sg.popup("File already exists, delete file or try a different name.")
+                resonated = filter(audio, sample_rate=sr, cutoff=cutoff_frequency, resonance=resonance, q=qfactor, filter_type="bandpass")
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == None:
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("resonated.mp3", resonated, sr)
+                    shutil.move("resonated.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("resonated.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving sound.")
+                try:
+                    os.remove("resonated.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -285,17 +320,36 @@ while True:
             frequency_range_high = int(values["-FREQUENCY_RANGE_HIGH_VOCODER-"])
             carrier_frequency = values["-CARRIER_FREQUENCY_VOCODER-"]
             vocoded, sr = vocoder(carrier=None, modulator="temp.wav", carrier_type=carrier_type, carrier_freq=carrier_frequency, n_filters=number_of_bands, freq_range=(frequency_range_low, frequency_range_high))
-            if os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
-                sf.write("vocoded.mp3", vocoded, sr)
-                shutil.move("vocoded.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File successfully saved to " + folder_select)
-            else:
-                sg.popup("File already exists, delete file or try a different name.")
-            os.remove("temp.wav")
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == None:
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("vocoded.mp3", vocoded, sr)
+                    shutil.move("vocoded.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("temp.wav")
+                        os.remove("vocoded.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving sound.")
+                try:
+                    os.remove("temp.wav")
+                    os.remove("vocoded.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
                 os.remove("temp.wav")
+                os.remove("vocoded.mp3")
             except:
                 pass
             
@@ -325,12 +379,29 @@ while True:
             phaser_stages = int(values["-PHASER_STAGES-"])
             phaser_mix = values["-PHASER_MIX-"]
             phased = phaser_flanger(audio, sr, phaser_rate=phaser_rate, phaser_depth=phaser_depth, phaser_stages=phaser_stages, phaser_mix=phaser_mix, wet_mix=0.0, flanger_mix=0.0)
-            if os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
-                sf.write("phased.mp3", phased, sr)
-                shutil.move("phased.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfully to " + folder_select)
-            else:
-                sg.popup("File already exists, delete file or try a different name.")
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == None:
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("phased.mp3", phased, sr)
+                    shutil.move("phased.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("phased.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving sound.")
+                try:
+                    os.remove("phased.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -363,12 +434,29 @@ while True:
             flanger_delay_depth = values["-FLANGER_DELAY_DEPTH-"]
             flanger_mix = values["-FLANGER_MIX-"]
             flanged = phaser_flanger(audio, sr, flanger_rate=flanger_rate, flanger_delay_base=flanger_delay_base, flanger_delay_depth=flanger_delay_depth, flanger_mix=flanger_mix, phaser_mix=0.0)
-            if os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
-                sf.write("flanged.mp3", flanged, sr)
-                shutil.move("flanged.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfully to " + folder_select)
-            else:
-                sg.popup("File already exists, delete file or try a different name.")
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == None:
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("flanged.mp3", flanged, sr)
+                    shutil.move("flanged.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("flanged.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving sound.")
+                try:
+                    os.remove("flanged.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -403,13 +491,29 @@ while True:
             chorus_delay = values["-CHORUS_DELAY-"]
             chorus_mix = values["-CHORUS_MIX-"]
             chorused = chorus(audio, sr, mix=chorus_mix, amount=chorus_modulation_amount, speed=chorus_speed, n_clones=chorus_numberof_clones, delay=chorus_delay)
-            if os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
-                sf.write("chorused.mp3", chorused, sr)
-                shutil.move("chorused.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfully to " + folder_select
-                         )
-            else:
-                sg.popup("File already exists, delete file or try a different name.")
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == None:
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("chorused.mp3", chorused, sr)
+                    shutil.move("chorused.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("chorused.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving sound.")
+                try:
+                    os.remove("chorused.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -442,16 +546,33 @@ while True:
             feedback = values["-DELAY_FEEDBACK-"]
             mix = values["-DELAY_MIX_DIGITAL-"]
             delayed = delay(audio, sr, delay_time=delay_time, feedback=feedback, mix=mix, mode=mode)
-            if os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
-                sf.write("digital_delay.mp3", delayed, sr)
-                shutil.move("digital_delay.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File successfully saved to " + folder_select)
-            else:
-                sg.popup("File already exists, delete file or try a different name.")
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == None:
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("delayed.mp3", delayed, sr)
+                    shutil.move("delayed.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("delayed.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving sound.")
+                try:
+                    os.remove("delayed.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
-                os.remove("digital_delay.mp3")
+                os.remove("delayed.mp3")
             except:
                 pass
     elif event == "-DELAY_PREVIEW_ANALOG-":
@@ -487,9 +608,29 @@ while True:
             drive = values["-DELAY_DRIVE-"]
             mix = values["-DELAY_MIX_ANALOG-"]
             delayed = delay(audio, sr, delay_time=delay_time, feedback=feedback, mix=mix, mode=mode, lp_cutoff=lp_cutoff, flutter_depth=flutter_depth, pitch_drift_depth=pitch_drift_depth)
-            sf.write("delayed.mp3", delayed, sr)
-            shutil.move("delayed.mp3", folder_select + "/" + filename + ".mp3")
-            sg.popup("File successfully saved to " + folder_select)
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == None:
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("delayed.mp3", delayed, sr)
+                    shutil.move("delayed.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("delayed.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving sound.")
+                try:
+                    os.remove("delayed.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving file.")
             try:
@@ -520,136 +661,140 @@ while True:
             intensity = values["-GLITCH_INTENSITY-"]
             loop_length = values["-GLITCH_LOOP_LENGTH-"]
             glitched = glitch(audio, sr, n_segments=n_segments, intensity=intensity, loop_length=loop_length)
-            sf.write("glitched.mp3", glitched, sr)
-            shutil.move("glitched.mp3", folder_select + "/" + filename + ".mp3")
-            sg.popup("File successfully saved to " + folder_select)
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == None:
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("glitched.mp3", glitched, sr)
+                    shutil.move("glitched.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("glitched.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving sound.")
+                try:
+                    os.remove("glitched.mp3")
+                except:
+                    pass
         except:
             sg.popup("Error saving sound.")
             try:
                 os.remove("glitched.mp3")
             except:
                 pass
+        
     
     # Does not work with .Wav files, don't care enough to fix right now. Maybe in the future
     # Error when crossover values are not ascending, could fix with dynamic bars but that sounds like a lot of work and I'm not doing that right now.
     elif event == "-SATURATION_PREVIEW-":
         number_of_crossovers = values["-SATURATION_NUMBER_OF_CROSSOVERS-"]
+        crossovers = list[int()]
+        drives = list[float()]
+        saturated = None
         if number_of_crossovers == 1:
             try:
                 crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"])]
                 drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"]]
                 saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-                sf.write("temp.mp3", saturated, sr)
-                ps.playsound("temp.mp3")
-                os.remove("temp.mp3")
             except:
-                sg.popup("Error previewing sound.")
-                try:
-                    os.remove("temp.mp3")
-                except:
-                    pass
+                pass
         elif number_of_crossovers == 2:
             try:
                 crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"])]
                 drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"]]
                 saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-                sf.write("temp.mp3", saturated, sr)
-                ps.playsound("temp.mp3")
-                os.remove("temp.mp3")
             except:
-                sg.popup("Error previewing sound.")
-                try:
-                    os.remove("temp.mp3")
-                except:
-                    pass
+                pass
         elif number_of_crossovers == 3:
             try:
                 crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"]), int(values["-SATURATION_CROSSOVER_THREE-"])]
                 drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"], values["-SATURATION_DRIVE_FOUR-"]]
                 saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-                sf.write("temp.mp3", saturated, sr)
-                ps.playsound("temp.mp3")
-                os.remove("temp.mp3")
             except:
-                sg.popup("Error previewing sound.")
-                try:
-                    os.remove("temp.mp3")
-                except:
-                    pass
+                pass
         elif number_of_crossovers == 4:
             try:
                 crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"]), int(values["-SATURATION_CROSSOVER_THREE-"]), int(values["-SATURATION_CROSSOVER_FOUR-"])]
                 drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"], values["-SATURATION_DRIVE_FOUR-"], values["-SATURATION_DRIVE_FIVE-"]]
                 saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-                sf.write("temp.mp3", saturated, sr)
-                ps.playsound("temp.mp3")
+            except:
+                pass
+        try:
+            sf.write("temp.mp3", saturated, sr)
+            ps.playsound("temp.mp3")
+            os.remove("temp.mp3")
+        except:
+            sg.popup("Error previewing sound.")
+            try:
                 os.remove("temp.mp3")
             except:
-                sg.popup("Error previewing sound.")
-                try:
-                    os.remove("temp.mp3")
-                except:
-                    pass
+                pass
     elif event == "-SATURATION_SAVE-":
         number_of_crossovers = values["-SATURATION_NUMBER_OF_CROSSOVERS-"]
         folder_select = values["-SATURATION_FOLDER_SELECT-"]
         filename = values["-SATURATION_FILENAME-"]
+        crossovers = list[int()]
+        drives = list[float()]
+        saturated = None
         if number_of_crossovers == 1:
             try:
                 crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"])]
                 drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"]]
                 saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-                sf.write("saturated.mp3", saturated, sr)
-                shutil.move("saturated.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfuly to " + folder_select)
             except:
-                sg.popup("Error saving sound.")
-                try:
-                    os.remove("saturated.mp3")
-                except:
-                    pass
+                pass
         elif number_of_crossovers == 2:
             try:
                 crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"])]
                 drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"]]
                 saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-                sf.write("saturated.mp3", saturated, sr)
-                shutil.move("saturated.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfully to " + folder_select)
             except:
-                sg.popup("Error saving sound.")
-                try:
-                    os.remove("saturated.mp3")
-                except:
-                    pass
+                pass
         elif number_of_crossovers == 3:
             try:
                 crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"]), int(values["-SATURATION_CROSSOVER_THREE-"])]
                 drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"], values["-SATURATION_DRIVE_FOUR-"]]
                 saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-                sf.write("saturated.mp3", saturated, sr)
-                shutil.move("saturated.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfully to " + folder_select)
             except:
-                sg.popup("Error saving sound.")
-                try:
-                    os.remove("saturated.mp3")
-                except:
-                    pass
+                pass
         elif number_of_crossovers == 4:
             try:
                 crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"]), int(values["-SATURATION_CROSSOVER_THREE-"]), int(values["-SATURATION_CROSSOVER_FOUR-"])]
                 drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"], values["-SATURATION_DRIVE_FOUR-"], values["-SATURATION_DRIVE_FIVE-"]]
                 saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
+            except:
+                pass
+        try:
+            if filename == "":
+                sg.popup("Must enter filename")
+            elif folder_select == "":
+                sg.popup("Must select folder")
+            elif file == None:
+                sg.popup("Must select file")
+            elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
                 sf.write("saturated.mp3", saturated, sr)
                 shutil.move("saturated.mp3", folder_select + "/" + filename + ".mp3")
                 sg.popup("File saved successfully to " + folder_select)
-            except:
-                sg.popup("Error saving sound.")
+            else:
+                sg.popup("File already exists, delete file or try a different name.")
                 try:
                     os.remove("saturated.mp3")
                 except:
                     pass
+        except:
+            sg.popup("Error saving sound.")
+            try:
+                os.remove("saturated.mp3")
+            except:
+                pass
         
 
 window.close()
