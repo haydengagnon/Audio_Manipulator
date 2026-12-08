@@ -42,7 +42,6 @@ while True:
                 break
         except:
             break
-
     if event == "-FILE-":
         file = values["-FILE-"]
         try:
@@ -54,6 +53,7 @@ while True:
             ps.playsound(file)
         except:
             file = None
+            sg.popup("Please select valid file.")
     elif event == "-MODIFIER_TYPE-":
         modifier_type = values["-MODIFIER_TYPE-"]
         if modifier_type == "Distortion":
@@ -178,7 +178,7 @@ while True:
             ps.playsound("temp.mp3")
             os.remove("temp.mp3")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.mp3")
             except:
@@ -216,13 +216,13 @@ while True:
                     except:
                         pass
             except:
-                sg.popup("Error saving file.")
+                sg.popup("Please select a file.")
                 try:
                     os.remove("distorted.mp3")
                 except:
                     pass
         except:
-            sg.popup("Error saving file.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("distorted.mp3")
             except:
@@ -242,7 +242,7 @@ while True:
             ps.playsound("temp.mp3")
             os.remove("temp.mp3")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.mp3")
             except:
@@ -283,7 +283,7 @@ while True:
                 except:
                     pass
         except:
-            sg.popup("Error saving file.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("resonated.mp3")
             except:
@@ -303,7 +303,7 @@ while True:
             os.remove("temp.mp3")
             os.remove("temp.wav")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.wav")
                 os.remove("temp.mp3")
@@ -346,7 +346,7 @@ while True:
                 except:
                     pass
         except:
-            sg.popup("Error saving file.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.wav")
                 os.remove("vocoded.mp3")
@@ -365,7 +365,7 @@ while True:
             ps.playsound("temp.mp3")
             os.remove("temp.mp3")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.mp3")
             except:
@@ -403,7 +403,7 @@ while True:
                 except:
                     pass
         except:
-            sg.popup("Error saving file.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("phased.mpe3")
             except:
@@ -420,7 +420,7 @@ while True:
             ps.playsound("temp.mp3")
             os.remove("temp.mp3")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.mp3")
             except:
@@ -458,7 +458,7 @@ while True:
                 except:
                     pass
         except:
-            sg.popup("Error saving file.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("flanged.mp3")
             except:
@@ -476,7 +476,7 @@ while True:
             ps.playsound("temp.mp3")
             os.remove("temp.mp3")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.mp3")
             except:
@@ -515,7 +515,7 @@ while True:
                 except:
                     pass
         except:
-            sg.popup("Error saving file.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("chorused.mp3")
             except:
@@ -532,7 +532,7 @@ while True:
             ps.playsound("temp.mp3")
             os.remove("temp.mp3")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.mp3")
             except:
@@ -570,7 +570,7 @@ while True:
                 except:
                     pass
         except:
-            sg.popup("Error saving file.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("delayed.mp3")
             except:
@@ -590,7 +590,7 @@ while True:
             ps.playsound("temp.mp3")
             os.remove("temp.mp3")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.mp3")
             except:
@@ -632,7 +632,7 @@ while True:
                 except:
                     pass
         except:
-            sg.popup("Error saving file.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("delayed.mp3")
             except:
@@ -648,7 +648,7 @@ while True:
             ps.playsound("temp.mp3")
             os.remove("temp.mp3")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.mp3")
             except:
@@ -685,7 +685,7 @@ while True:
                 except:
                     pass
         except:
-            sg.popup("Error saving sound.")
+            sg.popup("Please select file.")
             try:
                 os.remove("glitched.mp3")
             except:
@@ -732,69 +732,74 @@ while True:
             ps.playsound("temp.mp3")
             os.remove("temp.mp3")
         except:
-            sg.popup("Error previewing sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("temp.mp3")
             except:
                 pass
     elif event == "-SATURATION_SAVE-":
-        number_of_crossovers = values["-SATURATION_NUMBER_OF_CROSSOVERS-"]
-        folder_select = values["-SATURATION_FOLDER_SELECT-"]
-        filename = values["-SATURATION_FILENAME-"]
-        crossovers = list[int()]
-        drives = list[float()]
-        saturated = None
-        if number_of_crossovers == 1:
-            try:
-                crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"])]
-                drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"]]
-                saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-            except:
-                pass
-        elif number_of_crossovers == 2:
-            try:
-                crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"])]
-                drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"]]
-                saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-            except:
-                pass
-        elif number_of_crossovers == 3:
-            try:
-                crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"]), int(values["-SATURATION_CROSSOVER_THREE-"])]
-                drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"], values["-SATURATION_DRIVE_FOUR-"]]
-                saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-            except:
-                pass
-        elif number_of_crossovers == 4:
-            try:
-                crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"]), int(values["-SATURATION_CROSSOVER_THREE-"]), int(values["-SATURATION_CROSSOVER_FOUR-"])]
-                drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"], values["-SATURATION_DRIVE_FOUR-"], values["-SATURATION_DRIVE_FIVE-"]]
-                saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
-            except:
-                pass
         try:
-            if filename == "":
-                sg.popup("Must enter filename")
-            elif folder_select == "":
-                sg.popup("Must select folder")
-            elif file == None:
-                sg.popup("Must select file")
-            elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
-                sf.write("saturated.mp3", saturated, sr)
-                shutil.move("saturated.mp3", folder_select + "/" + filename + ".mp3")
-                sg.popup("File saved successfully to " + folder_select)
-            else:
-                sg.popup("File already exists, delete file or try a different name.")
+            number_of_crossovers = values["-SATURATION_NUMBER_OF_CROSSOVERS-"]
+            folder_select = values["-SATURATION_FOLDER_SELECT-"]
+            filename = values["-SATURATION_FILENAME-"]
+            crossovers = list[int()]
+            drives = list[float()]
+            saturated = None
+            if number_of_crossovers == 1:
+                try:
+                    crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"])]
+                    drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"]]
+                    saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
+                except:
+                    pass
+            elif number_of_crossovers == 2:
+                try:
+                    crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"])]
+                    drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"]]
+                    saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
+                except:
+                    pass
+            elif number_of_crossovers == 3:
+                try:
+                    crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"]), int(values["-SATURATION_CROSSOVER_THREE-"])]
+                    drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"], values["-SATURATION_DRIVE_FOUR-"]]
+                    saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
+                except:
+                    pass
+            elif number_of_crossovers == 4:
+                try:
+                    crossovers = [int(values["-SATURATION_CROSSOVER_ONE-"]), int(values["-SATURATION_CROSSOVER_TWO-"]), int(values["-SATURATION_CROSSOVER_THREE-"]), int(values["-SATURATION_CROSSOVER_FOUR-"])]
+                    drives = [values["-SATURATION_DRIVE_ONE-"], values["-SATURATION_DRIVE_TWO-"], values["-SATURATION_DRIVE_THREE-"], values["-SATURATION_DRIVE_FOUR-"], values["-SATURATION_DRIVE_FIVE-"]]
+                    saturated = process_multi_band(audio, fs=sr, crossovers=crossovers, drives=drives)
+                except:
+                    pass
+            try:
+                if filename == "":
+                    sg.popup("Must enter filename")
+                elif folder_select == "":
+                    sg.popup("Must select folder")
+                elif file == None:
+                    sg.popup("Must select file")
+                elif os.path.isfile(folder_select + "/" + filename + ".mp3") == False:
+                    sf.write("saturated.mp3", saturated, sr)
+                    shutil.move("saturated.mp3", folder_select + "/" + filename + ".mp3")
+                    sg.popup("File saved successfully to " + folder_select)
+                else:
+                    sg.popup("File already exists, delete file or try a different name.")
+                    try:
+                        os.remove("saturated.mp3")
+                    except:
+                        pass
+            except:
+                sg.popup("Error saving sound.")
                 try:
                     os.remove("saturated.mp3")
                 except:
                     pass
         except:
-            sg.popup("Error saving sound.")
+            sg.popup("Please select a file.")
             try:
                 os.remove("saturated.mp3")
             except:
                 pass
-        
-
 window.close()
